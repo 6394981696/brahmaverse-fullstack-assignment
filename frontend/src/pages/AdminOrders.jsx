@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, RefreshCw, ShoppingBag } from 'lucide-react'
 
-const API_URL = 'http://localhost:5000/api/orders'
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+const API_URL = `${API_BASE_URL}/api/orders`
 
 const STATUSES = [
   'Pending',
@@ -16,8 +17,12 @@ export default function AdminOrders({ onBack }) {
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [updatingId, setUpdatingId] = useState('')
 
   const loadOrders = async () => {
+    setLoading(true)
+    setError('')
+
     try {
       const response = await fetch(API_URL)
       const data = await response.json()
@@ -27,7 +32,6 @@ export default function AdminOrders({ onBack }) {
       }
 
       setOrders(data.orders || [])
-      setError('')
     } catch (err) {
       setError(err.message || 'Something went wrong')
     } finally {
@@ -36,38 +40,12 @@ export default function AdminOrders({ onBack }) {
   }
 
   useEffect(() => {
-    const controller = new AbortController()
-
-    const fetchInitialOrders = async () => {
-      try {
-        const response = await fetch(API_URL, {
-          signal: controller.signal,
-        })
-
-        const data = await response.json()
-
-        if (!response.ok) {
-          throw new Error(data.message || 'Could not load orders')
-        }
-
-        setOrders(data.orders || [])
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          setError(err.message || 'Something went wrong')
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false)
-        }
-      }
-    }
-
-    fetchInitialOrders()
-
-    return () => controller.abort()
+    loadOrders()
   }, [])
 
   const updateStatus = async (id, status) => {
+    setUpdatingId(id)
+
     try {
       const response = await fetch(`${API_URL}/${id}/status`, {
         method: 'PATCH',
@@ -90,6 +68,8 @@ export default function AdminOrders({ onBack }) {
       )
     } catch (err) {
       alert(err.message)
+    } finally {
+      setUpdatingId('')
     }
   }
 
@@ -107,7 +87,8 @@ export default function AdminOrders({ onBack }) {
 
           <button
             onClick={loadOrders}
-            className="p-2 rounded-lg bg-white/20"
+            disabled={loading}
+            className="p-2 rounded-lg bg-white/20 disabled:opacity-50"
           >
             <RefreshCw size={18} />
           </button>
@@ -168,78 +149,82 @@ export default function AdminOrders({ onBack }) {
           </p>
         )}
 
-        <div className="space-y-3">
-          {orders.map((order) => (
-            <div
-              key={order._id}
-              className="bg-white rounded-xl p-4 shadow-sm border border-gray-100"
-            >
-              <div className="flex justify-between gap-2">
-                <div>
-                  <p className="text-xs text-gray-400">
-                    #{order._id.slice(-8)}
-                  </p>
+        {!loading && !error && (
+          <div className="space-y-3">
+            {orders.map((order) => (
+              <div
+                key={order._id}
+                className="bg-white rounded-xl p-4 shadow-sm border border-gray-100"
+              >
+                <div className="flex justify-between gap-2">
+                  <div>
+                    <p className="text-xs text-gray-400">
+                      #{order._id.slice(-8)}
+                    </p>
 
-                  <h4 className="font-bold text-sm mt-1">
-                    {order.customerName || 'Customer'}
-                  </h4>
+                    <h4 className="font-bold text-sm mt-1">
+                      {order.customerName || 'Customer'}
+                    </h4>
+                  </div>
+
+                  <p className="font-extrabold text-[#D96B27]">
+                    ₹{Number(order.total).toFixed(2)}
+                  </p>
                 </div>
 
-                <p className="font-extrabold text-[#D96B27]">
-                  ₹{Number(order.total).toFixed(2)}
+                <p className="text-xs text-gray-600 mt-3">
+                  Address: {order.address}
                 </p>
-              </div>
 
-              <p className="text-xs text-gray-600 mt-3">
-                Address: {order.address}
-              </p>
+                <p className="text-xs text-gray-600 mt-1">
+                  Payment: {order.payment === 'cash' ? 'Cash on Delivery' : 'Online'}
+                </p>
 
-              <p className="text-xs text-gray-600 mt-1">
-                Payment: {order.payment === 'cash' ? 'Cash on Delivery' : 'Online'}
-              </p>
+                <div className="border-t border-gray-100 mt-3 pt-3">
+                  <p className="text-xs font-bold mb-2">Items</p>
 
-              <div className="border-t border-gray-100 mt-3 pt-3">
-                <p className="text-xs font-bold mb-2">Items</p>
+                  {order.items.map((item, index) => (
+                    <div
+                      key={item._id || index}
+                      className="flex justify-between text-xs py-1"
+                    >
+                      <span className="text-gray-600">
+                        {item.title} × {item.quantity}
+                      </span>
 
-                {order.items.map((item, index) => (
-                  <div
-                    key={index}
-                    className="flex justify-between text-xs py-1"
-                  >
-                    <span className="text-gray-600">
-                      {item.title} × {item.quantity}
-                    </span>
-
-                    <span className="font-semibold">
-                      ₹{(item.price * item.quantity).toFixed(2)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-3">
-                <label className="text-xs font-bold block mb-2">
-                  Order Status
-                </label>
-
-                <select
-                  value={order.status}
-                  onChange={(event) =>
-                    updateStatus(order._id, event.target.value)
-                  }
-                  className="w-full border border-gray-200 rounded-lg p-2 text-xs outline-none focus:border-[#D96B27]"
-                >
-                  {STATUSES.map((status) => (
-                    <option key={status} value={status}>
-                      {status}
-                    </option>
+                      <span className="font-semibold">
+                        ₹{(item.price * item.quantity).toFixed(2)}
+                      </span>
+                    </div>
                   ))}
-                </select>
+                </div>
+
+                <div className="mt-3">
+                  <label className="text-xs font-bold block mb-2">
+                    Order Status
+                  </label>
+
+                  <select
+                    value={order.status}
+                    disabled={updatingId === order._id}
+                    onChange={(event) =>
+                      updateStatus(order._id, event.target.value)
+                    }
+                    className="w-full border border-gray-200 rounded-lg p-2 text-xs outline-none focus:border-[#D96B27] disabled:opacity-50"
+                  >
+                    {STATUSES.map((status) => (
+                      <option key={status} value={status}>
+                        {status}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )
 }
+
