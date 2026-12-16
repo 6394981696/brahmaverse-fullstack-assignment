@@ -1,0 +1,35 @@
+{
+  "name": "brahmaverse-crm-backend",
+  "version": "1.0.0",
+  "description": "CRM REST API for Brahmaverse Full Stack Developer Assignment",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "crm",
+    "nodejs",
+    "express",
+    "mongodb",
+    "jwt"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "lucide-react": "^1.93.0",
+    "mongoose": "^9.13.6"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.7.1",
+    "nodemon": "^3.1.11",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^3.4.19"
+  }
+}
