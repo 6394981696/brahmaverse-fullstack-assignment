@@ -8,7 +8,7 @@ import {
   ShoppingBag,
 } from 'lucide-react'
 
-const API_URL = 'http://localhost:5000/api/orders'
+const API_URL = `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/orders`
 
 export default function Checkout({ cartItems, onBack, onPlaceOrder }) {
   const [address, setAddress] = useState('')
@@ -70,10 +70,7 @@ export default function Checkout({ cartItems, onBack, onPlaceOrder }) {
         <button type="button" onClick={onBack}>
           <ArrowLeft size={20} />
         </button>
-
-        <h2 className="text-lg font-extrabold text-gray-900">
-          Checkout
-        </h2>
+        <h2 className="text-lg font-extrabold text-gray-900">Checkout</h2>
       </div>
 
       <div className="bg-white rounded-xl p-4 border border-gray-100">
@@ -81,7 +78,6 @@ export default function Checkout({ cartItems, onBack, onPlaceOrder }) {
           <MapPin size={18} className="text-[#D96B27]" />
           <h3 className="text-sm font-bold">Delivery Address</h3>
         </div>
-
         <textarea
           value={address}
           onChange={(event) => setAddress(event.target.value)}
@@ -92,9 +88,7 @@ export default function Checkout({ cartItems, onBack, onPlaceOrder }) {
       </div>
 
       <div className="bg-white rounded-xl p-4 border border-gray-100 mt-4">
-        <h3 className="text-sm font-bold mb-3">
-          Payment Method
-        </h3>
+        <h3 className="text-sm font-bold mb-3">Payment Method</h3>
 
         <button
           type="button"
@@ -109,7 +103,6 @@ export default function Checkout({ cartItems, onBack, onPlaceOrder }) {
             <Banknote size={18} className="text-[#D96B27]" />
             <span className="text-xs font-semibold">Cash on Delivery</span>
           </div>
-
           <span className="text-xs text-[#D96B27]">
             {payment === 'cash' ? 'Selected' : 'Select'}
           </span>
@@ -128,7 +121,6 @@ export default function Checkout({ cartItems, onBack, onPlaceOrder }) {
             <CreditCard size={18} className="text-[#D96B27]" />
             <span className="text-xs font-semibold">Online Payment</span>
           </div>
-
           <span className="text-xs text-[#D96B27]">
             {payment === 'online' ? 'Selected' : 'Select'}
           </span>
@@ -147,12 +139,10 @@ export default function Checkout({ cartItems, onBack, onPlaceOrder }) {
               <p className="text-xs font-semibold text-gray-800">
                 {item.title}
               </p>
-
               <p className="text-[10px] text-gray-400">
                 {item.quantity} × ₹{item.price.toFixed(2)}
               </p>
             </div>
-
             <p className="text-xs font-bold">
               ₹{(item.price * item.quantity).toFixed(2)}
             </p>
@@ -161,7 +151,6 @@ export default function Checkout({ cartItems, onBack, onPlaceOrder }) {
 
         <div className="border-t border-gray-100 pt-3 mt-2 flex justify-between">
           <span className="text-sm font-bold">Total Amount</span>
-
           <span className="text-sm font-extrabold text-[#D96B27]">
             ₹{total.toFixed(2)}
           </span>
@@ -169,9 +158,7 @@ export default function Checkout({ cartItems, onBack, onPlaceOrder }) {
       </div>
 
       {error && (
-        <p className="text-red-500 text-xs mt-3 text-center">
-          {error}
-        </p>
+        <p className="text-red-500 text-xs mt-3 text-center">{error}</p>
       )}
 
       <button
@@ -185,3 +172,4 @@ export default function Checkout({ cartItems, onBack, onPlaceOrder }) {
     </div>
   )
 }
+
